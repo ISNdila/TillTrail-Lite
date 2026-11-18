@@ -1,0 +1,10 @@
+[project]
+name = "tilltrail"
+version = "0.1.0"
+description = "TillTrail Lite: offline sales/cost tracker and proof of trading for small businesses"
+requires-python = ">=3.10"
+dependencies = ["flet==1.1.2"]          # the version this project was developed and tested against
+
+[tool.pytest.ini_options]
+pythonpath = ["."]                      # lets tests do `from manager import ...` from the project root
+testpaths = ["tests"]
