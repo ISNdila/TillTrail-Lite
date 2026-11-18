@@ -1,4 +1,4 @@
-# results.py
+
 # ---------------------------------------------------------------------------
 # Small, passive "result" containers returned by the business-logic layer.
 # They hold numbers only; they contain no behaviour.

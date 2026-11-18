@@ -1,4 +1,4 @@
-# views/helpers.py
+
 # ---------------------------------------------------------------------------
 # Small reusable UI building blocks (text, cards, buttons, rows...) and date
 # formatting helpers shared by every screen. Keeping them here means a screen

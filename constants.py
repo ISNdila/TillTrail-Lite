@@ -1,9 +1,3 @@
-# constants.py
-# ---------------------------------------------------------------------------
-# Fixed vocabulary of the app (business types, categories, transaction kinds)
-# and the one money-formatting helper. Nothing in this file touches the UI or
-# the disk, so it can be imported from anywhere without side effects.
-# ---------------------------------------------------------------------------
 
 from enum import Enum  # Enum gives us a fixed, typo-proof list of allowed values
 

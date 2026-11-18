@@ -1,4 +1,4 @@
-# validator.py
+
 # ---------------------------------------------------------------------------
 # All user-input checking lives here, in one place, with no UI code. Every
 # method either returns a CLEAN value or raises ValidationError with a message

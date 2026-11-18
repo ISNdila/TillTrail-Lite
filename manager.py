@@ -1,4 +1,4 @@
-# manager.py
+
 # ---------------------------------------------------------------------------
 # TransactionManager = the "brain" of the app. It owns the Business and the
 # list of Transactions, enforces the business rules, persists after every
@@ -17,7 +17,7 @@ from validator import ValidationError, Validator
 
 
 class StoreLike(Protocol):
-    """Anything with load() and save(). The real DataStore and the test MemoryStore both fit."""
+    """Anything with load() and save(). The real JsonDataStore and the test MemoryStore both fit."""
 
     def load(self) -> dict | None: ...
 
@@ -44,6 +44,8 @@ class TransactionManager:
             txs = [Transaction.from_dict(t) for t in data.get("transactions", [])]
         except (KeyError, TypeError, ValueError, AttributeError) as e:
             raise DataFileError(f"Bad data: {e}") from e    # unify every parse failure into one error type
+        if len({t.id for t in txs}) != len(txs):            # FSSB 7.1: id must be unique
+            raise DataFileError("Bad data: duplicate transaction ids")
         self.business, self.transactions = business, txs    # only assign once EVERYTHING parsed successfully
 
     def save(self) -> None:
@@ -87,7 +89,7 @@ class TransactionManager:
     def void(self, tx_id: str, reason: str) -> None:
         """Void an entry (keep it, exclude it from totals). Saves; rolls back on OSError."""
         reason = Validator.validate_reason(reason)          # raises ValidationError if empty/too long
-        tx = next((t for t in self.transactions if t.tx_id == tx_id), None)  # first match or None
+        tx = next((t for t in self.transactions if t.id == tx_id), None)  # first match or None
         if tx is None:
             raise ValidationError("Entry not found.")
         try:

@@ -1,4 +1,4 @@
-# theme.py
+
 # ---------------------------------------------------------------------------
 # Single source of truth for colours, spacing and icons so every screen looks
 # consistent (NFR-06). Changing a value here restyles the whole app.

@@ -1,4 +1,4 @@
-# summary.py
+
 # ---------------------------------------------------------------------------
 # Builds the 30-day "Proof of Trading" summary and its plain-text version
 # (the text the owner can copy and paste into a message).

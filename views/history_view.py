@@ -1,4 +1,4 @@
-# views/history_view.py
+
 # ---------------------------------------------------------------------------
 # History screen: every entry grouped by day, filterable (All / Sales / Costs /
 # Voided). Tapping an entry opens a detail sheet from which it can be VOIDED.
@@ -26,15 +26,20 @@ class HistoryView:
         ("expense", "Costs", ft.Icons.REMOVE), ("voided", "Voided", ft.Icons.BLOCK),
     ]
 
+    PAGE_SIZE = 100          # entries rendered at a time; 'Show more' adds another page (keeps 1 000 entries fast, NFR-02)
+
     def __init__(self, app):
         self.app = app
         self.filter = "all"                                              # currently selected filter key
         self.filter_row = ft.Row(spacing=8, scroll=ft.ScrollMode.AUTO)   # horizontally scrollable chips
         self.list = ft.Column(spacing=20, horizontal_alignment=STRETCH)  # the grouped entries
         self.sheet: ft.BottomSheet | None = None                         # the open detail sheet (if any)
+        self.selected = None                                             # entry whose detail sheet is open
+        self.shown = self.PAGE_SIZE                                      # how many entries are rendered (NFR-02)
 
     def _set_filter(self, key: str) -> None:
         self.filter = key
+        self.shown = self.PAGE_SIZE                                      # restart paging for the new filter
         self._render()
         self.app.page.update()
 
@@ -69,6 +74,8 @@ class HistoryView:
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8), padding=24)]
             return
 
+        total = len(txs)
+        txs = txs[:self.shown]                                           # render only the first page (NFR-02)
         groups: dict[str, list] = {}                                     # date -> entries (dict keeps insertion order)
         for t in txs:
             groups.setdefault(t.occurred_on, []).append(t)
@@ -82,11 +89,21 @@ class HistoryView:
                 list_card([entry_row(t, on_click=lambda e, tx=t: self._open_detail(tx), show_date=False)
                            for t in items_]),
             ], spacing=8, horizontal_alignment=STRETCH))
+        if total > self.shown:                                           # more entries exist than are on screen
+            blocks.append(ft.TextButton(f"Show more ({total - self.shown} left)", icon=ft.Icons.EXPAND_MORE,
+                                        on_click=self._show_more))
         self.list.controls = blocks
+
+    def _show_more(self, _) -> None:
+        """Render another page of entries."""
+        self.shown += self.PAGE_SIZE
+        self._render()
+        self.app.page.update()
 
     def _open_detail(self, tx) -> None:
         """Bottom sheet with the entry's details and a Void button."""
         page = self.app.page
+        self.selected = tx                                               # remembered for on_void
         is_sale = tx.kind() == SALE                                      # (original compared a string to an Enum member)
         rows: list[tuple[str, str]] = [
             ("Category", tx.category),
@@ -98,7 +115,7 @@ class HistoryView:
         details = list_card([ft.Container(ft.Row([text(k, 14, color=MUTED, expand=True),
                                                   text(v, 14, SEMI)]), padding=14) for k, v in rows])
         void_btn = big_button("Already voided" if tx.voided else "Void entry", ft.Icons.BLOCK,
-                              lambda e: self._open_void(tx), bgcolor=COST_TINT, color=COST_DARK,
+                              self.on_void, bgcolor=COST_TINT, color=COST_DARK,
                               border=COST_LIGHT, height=52)
         void_btn.disabled = tx.voided                                    # cannot void twice
         self.sheet = ft.BottomSheet(
@@ -118,8 +135,11 @@ class HistoryView:
             show_drag_handle=True, bgcolor=WHITE)
         page.show_dialog(self.sheet)                                     # Flet 1.x replacement for page.open()
 
-    def _open_void(self, tx) -> None:
-        """Ask for a reason, then void (UC-06)."""
+    def on_void(self, _) -> None:
+        """Void button handler (FSSB class diagram: HistoryView.on_void). Ask for a reason, then void (UC-06)."""
+        tx = self.selected
+        if tx is None:                                                   # nothing selected: ignore
+            return
         page = self.app.page
         page.pop_dialog()                                                # close the detail sheet first
         reason = field(label="Reason", hint_text="e.g. Wrong amount typed", multiline=True,
@@ -133,7 +153,7 @@ class HistoryView:
                 reason.update()
                 return
             try:
-                self.app.manager.void(tx.tx_id, r)                       # (original used tx.id, which does not exist)
+                self.app.manager.void(tx.id, r)                       # (original used tx.id, which does not exist)
             except ValidationError as ex:                                # e.g. entry already voided
                 page.pop_dialog()
                 self.app.toast(str(ex), error=True)

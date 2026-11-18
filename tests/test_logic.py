@@ -1,4 +1,4 @@
-# tests/test_logic.py
+
 # ---------------------------------------------------------------------------
 # Unit tests for the logic layer (no Flet, no screen needed).
 # Run from the project folder with:  pytest
@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import pytest
 
 from constants import money
-from data_store import DataFileError, DataStore
+from data_store import DataFileError, JsonDataStore
 from manager import TransactionManager
 from models import Business, Expense, Sale, Transaction
 from readiness import ReadinessCalculator
@@ -20,7 +20,7 @@ TODAY = date(2026, 11, 18)       # fixed "today" so date-based tests never flake
 
 
 class MemoryStore:
-    """In-memory stand-in for DataStore so tests never touch the disk."""
+    """In-memory stand-in for JsonDataStore so tests never touch the disk."""
 
     def __init__(self):
         self.data = None
@@ -80,7 +80,7 @@ def test_signed_amount_and_kind():
 def test_transaction_round_trip_keeps_subclass():
     original = Expense(2500, "Stock", iso(1), note="bread", tx_id="abc")
     again = Transaction.from_dict(original.to_dict())
-    assert isinstance(again, Expense) and again.tx_id == "abc" and again.note == "bread"
+    assert isinstance(again, Expense) and again.id == "abc" and again.note == "bread"
 
 
 @pytest.mark.parametrize("bad", [
@@ -100,7 +100,7 @@ def test_voided_entries_excluded():
     m.add(Sale(10000, "Groceries", iso(0)))
     cost = Expense(3000, "Stock", iso(0))
     m.add(cost)
-    m.void(cost.tx_id, "Typed wrong")
+    m.void(cost.id, "Typed wrong")
     t = m.totals(iso(0), iso(0))
     assert (t.sales_cents, t.expenses_cents, t.profit_cents) == (10000, 0, 10000)
 
@@ -110,12 +110,12 @@ def test_void_twice_and_unknown_id_and_blank_reason():
     s = Sale(100, "Other", iso(0))
     m.add(s)
     with pytest.raises(ValidationError):
-        m.void(s.tx_id, "   ")                    # blank reason
+        m.void(s.id, "   ")                    # blank reason
     with pytest.raises(ValidationError):
         m.void("nope", "reason")                  # unknown id
-    m.void(s.tx_id, "mistake")
+    m.void(s.id, "mistake")
     with pytest.raises(ValidationError):
-        m.void(s.tx_id, "again")                  # already voided
+        m.void(s.id, "again")                  # already voided
 
 
 def test_add_rejects_bad_entries():
@@ -144,7 +144,7 @@ def test_void_rolls_back_on_save_failure():
     m.add(s)
     m.store = FailingStore()                      # disk "breaks" before the void
     with pytest.raises(OSError):
-        m.void(s.tx_id, "mistake")
+        m.void(s.id, "mistake")
     assert s.voided is False and s.void_reason == ""
 
 
@@ -159,10 +159,10 @@ def test_recent_orders_newest_first_and_limit():
 
 def test_save_and_reload(tmp_path):
     path = str(tmp_path / "data.json")
-    m = TransactionManager(DataStore(path))
+    m = TransactionManager(JsonDataStore(path))
     m.set_business(Business("Thandi M", "Thandi's Spaza", "Spaza shop", iso(10)))
     m.add(Sale(4550, "Airtime", iso(0)))
-    again = TransactionManager(DataStore(path))
+    again = TransactionManager(JsonDataStore(path))
     again.load()
     assert again.transactions[0].amount_cents == 4550
     assert again.business is not None and again.business.business_name == "Thandi's Spaza"
@@ -171,7 +171,7 @@ def test_save_and_reload(tmp_path):
 def test_bad_file_is_kept(tmp_path):
     path = tmp_path / "data.json"
     path.write_text("{oops")
-    store = DataStore(str(path))
+    store = JsonDataStore(str(path))
     with pytest.raises(DataFileError):
         TransactionManager(store).load()
     kept = store.preserve_bad_file()
@@ -188,7 +188,7 @@ def test_structurally_wrong_data_raises_datafileerror():
 
 
 def test_failed_save_leaves_no_temp_files(tmp_path):
-    store = DataStore(str(tmp_path / "data.json"))
+    store = JsonDataStore(str(tmp_path / "data.json"))
     with pytest.raises(TypeError):
         store.save({"bad": object()})             # not JSON serialisable
     assert list(tmp_path.glob("*.tmp")) == []
@@ -237,5 +237,45 @@ def test_summary_none_when_everything_voided():
     m = TransactionManager(MemoryStore())
     s = Sale(100, "Other", iso(0))
     m.add(s)
-    m.void(s.tx_id, "oops")
+    m.void(s.id, "oops")
     assert SummaryBuilder.build(m, TODAY) is None
+
+
+# ----------------------------------------------------------------- FSSB 7.1 entity constraints on load
+def _tx(**over):
+    base = {"kind": "Sale", "id": "1", "amount_cents": 100, "category": "Other",
+            "occurred_on": "2026-01-01", "note": "", "voided": False, "void_reason": ""}
+    base.update(over)
+    return base
+
+
+def test_load_rejects_zero_amount_and_voided_without_reason():
+    for bad in (_tx(amount_cents=0), _tx(voided=True, void_reason="")):
+        store = MemoryStore()
+        store.data = {"business": None, "transactions": [bad]}
+        with pytest.raises(DataFileError):
+            TransactionManager(store).load()
+
+
+def test_load_rejects_duplicate_ids():
+    store = MemoryStore()
+    store.data = {"business": None, "transactions": [_tx(), _tx()]}
+    with pytest.raises(DataFileError):
+        TransactionManager(store).load()
+
+
+# ----------------------------------------------------------------- BR-06 week/month boundaries and BR-08 caps
+def test_period_totals_respect_date_range_inclusive():
+    m = TransactionManager(MemoryStore())
+    for d in (0, 1, 2):
+        m.add(Sale(100, "Other", iso(d)))
+    assert m.totals(iso(1), iso(0)).sales_cents == 200        # both ends included, day 2 excluded
+
+
+def test_history_points_cap_at_90_days():
+    m = TransactionManager(MemoryStore())
+    m.add(Sale(100, "Other", iso(200)))                       # first entry 200 days ago
+    for d in range(7):
+        m.add(Sale(100, "Other", iso(d)))
+    r = ReadinessCalculator.compute(m, TODAY)
+    assert r is not None and r.history_pts == 30              # capped at full marks

@@ -1,4 +1,4 @@
-# views/summary_view.py
+
 # ---------------------------------------------------------------------------
 # "Proof of Trading" screen: 30-day summary card, funding-readiness breakdown
 # (UC-07) and a button that copies a text version to the clipboard (UC-08).
@@ -21,6 +21,7 @@ from views.helpers import (BOLD, SEMI, XB, big_button, card, icon_tile, pill, sc
 class SummaryView:
     def __init__(self, app):
         self.app = app
+        self.summary: ProofSummary | None = None    # the summary currently shown (used by on_copy)
 
     @staticmethod
     def _factor(icon, name: str, pts: int, max_pts: int, color: str, tint: str, note: str) -> ft.Column:
@@ -40,15 +41,18 @@ class SummaryView:
                     text(value, 15, BOLD)], spacing=10),
             height=TAP, padding=ft.Padding.symmetric(horizontal=PAD))
 
-    async def _copy(self, summary: ProofSummary) -> None:
-        """Copy the text summary. Flet 1.x: the clipboard is an async service (page.set_clipboard was removed)."""
-        await self.app.clipboard.set(SummaryBuilder.as_text(summary, self.app.manager.business))
+    async def on_copy(self, _) -> None:
+        """Copy button handler (FSSB class diagram: SummaryView.on_copy). Async because the Flet 1.x clipboard is a service."""
+        if self.summary is None:
+            return
+        await self.app.clipboard.set(SummaryBuilder.as_text(self.summary, self.app.manager.business))
         self.app.toast("Summary copied. Paste it into a message.")
 
     def build(self) -> ft.Control:
         m, b, today = self.app.manager, self.app.manager.business, date.today()
         assert b is not None, "SummaryView requires a business (setup must be complete)"
         s = SummaryBuilder.build(m, today)
+        self.summary = s
         start = today - timedelta(days=ReadinessCalculator.WINDOW_DAYS - 1)
         header = section(text("Proof of Trading", 26, XB),
                          text(f"Last 30 days · {start.day} {start:%b} – {today.day} {today:%b %Y}",
@@ -139,14 +143,10 @@ class SummaryView:
         readiness_head = ft.Row([text("Funding readiness", 16, BOLD, expand=True),
                                  pill("INDICATIVE ONLY", "#8A5A0E", GOLD_TINT, border="#F6E2BC")])
 
-        async def on_copy(_):
-            """Async handler: Flet awaits it. (A lambda returning a coroutine would never be awaited.)"""
-            await self._copy(s)
-
         return screen([
             header, section(summary_card, top=8),
             section(readiness_head, readiness_body, top=24),
-            section(ft.Row([big_button("Copy summary", ft.Icons.CONTENT_COPY, on_copy)]),
+            section(ft.Row([big_button("Copy summary", ft.Icons.CONTENT_COPY, self.on_copy)]),
                     text("Copies a text version you can paste into a message. "
                          "The app never sends your data.", 12, color=MUTED,
                          text_align=ft.TextAlign.CENTER), top=24),

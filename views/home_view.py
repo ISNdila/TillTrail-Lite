@@ -1,4 +1,4 @@
-# views/home_view.py
+
 # ---------------------------------------------------------------------------
 # Home screen: greeting, profit card (Today / This week / This month), quick
 # "+ Sale" / "+ Cost" buttons, funding-readiness teaser and the 4 most recent entries.

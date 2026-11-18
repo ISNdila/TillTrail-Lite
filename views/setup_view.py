@@ -1,4 +1,4 @@
-# views/setup_view.py
+
 # ---------------------------------------------------------------------------
 # First-run "Set up your business" screen: owner name, business name, business
 # type and trading start date. Shown only until a Business has been saved.

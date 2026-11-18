@@ -1,4 +1,4 @@
-# views/add_entry_view.py
+
 # ---------------------------------------------------------------------------
 # "New entry" screen: record a Sale or a Cost in a few taps (target < 30 s).
 # Flow: choose Sale/Cost -> type amount -> pick category -> (optional date/note) -> Save.
@@ -195,7 +195,8 @@ class AddEntryView:
     def build(self) -> ft.Control:
         self._render()
         header = ft.Row(
-            [ft.IconButton(ft.Icons.CLOSE, icon_size=24, icon_color=INK, tooltip="Close",
+            [ft.TextButton("Close", icon=ft.Icons.CLOSE,                      # NFR-03: icon paired with text
+                           style=ft.ButtonStyle(color=INK, icon_color=INK),
                            on_click=lambda e: self.app.navigate("/home")),   # (original navigated to '/', which does not exist)
              text("New entry", 18, BOLD)],
             spacing=4,

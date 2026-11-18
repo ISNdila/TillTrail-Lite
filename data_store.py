@@ -1,8 +1,7 @@
-# data_store.py
+
 # ---------------------------------------------------------------------------
-# The ONLY module that touches the disk. It loads/saves one JSON file safely
-# and can keep a copy of a damaged file. Everything above it (manager, views)
-# deals in dicts and objects, never in file paths.
+# loads/saves one JSON file safely
+# and can keep a copy of a damaged file.
 # ---------------------------------------------------------------------------
 
 import json          # read/write the data file
@@ -16,8 +15,8 @@ class DataFileError(Exception):
     """The data file exists but cannot be read or has the wrong shape (UC-09)."""
 
 
-class DataStore:
-    """Reads and writes the app's JSON data file."""
+class JsonDataStore:
+    """Reads and writes the app's JSON data file (class name matches the FSSB class diagram)."""
 
     def __init__(self, path: str):
         self.path: str = path   # full path of data.json

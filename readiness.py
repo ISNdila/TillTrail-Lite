@@ -1,4 +1,4 @@
-# readiness.py
+
 # ---------------------------------------------------------------------------
 # Computes the indicative 0-100 "funding readiness" score.
 #   Consistency   (50 pts): days with entries in the last 30 days

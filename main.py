@@ -1,16 +1,15 @@
-# main.py
+
 # ---------------------------------------------------------------------------
 # Entry point. Creates the page, applies the theme, builds the AppShell
 # (navigation + routing + toasts) and decides the first screen:
 #   unreadable data file -> /recovery,  no business yet -> /setup,  else -> /home.
-# Run with:  flet run main.py        (from the project folder)
 # ---------------------------------------------------------------------------
 
 import os
 
 import flet as ft
 
-from data_store import DataFileError, DataStore
+from data_store import DataFileError, JsonDataStore
 from manager import TransactionManager
 from theme import BRAND_LIGHT, INK, WHITE, apply_theme
 from views import (AddEntryView, HistoryView, HomeView,
@@ -21,10 +20,13 @@ def data_path() -> str:
     """Full path of data.json.
 
     Flet sets FLET_APP_STORAGE_DATA inside a built mobile app; on a PC we fall
-    back to ~/.tilltrail. (The original misspelt the variable as ..._STRORAGE_..., so it was never found.)
+    back to ~/.tilltrail.
     """
     base = os.getenv("FLET_APP_STORAGE_DATA") or os.path.join(os.path.expanduser("~"), ".tilltrail")
-    os.makedirs(base, exist_ok=True)               # make sure the folder exists
+    try:
+        os.makedirs(base, exist_ok=True)           # BR-07: file operations are guarded
+    except OSError:
+        base = os.getcwd()                         # last resort so the app still starts; later saves report errors
     return os.path.join(base, "data.json")
 
 
@@ -43,7 +45,7 @@ class AppShell:
 
     def __init__(self, page: ft.Page):
         self.page = page
-        self.store = DataStore(data_path())                    # the only object that touches the disk
+        self.store = JsonDataStore(data_path())                    # the only object that touches the disk
         self.manager = TransactionManager(self.store)          # business rules + in-memory state
         # Clipboard is a Flet 1.x "service". Keep a reference, otherwise it is garbage-collected and unregistered.
         self.clipboard = ft.Clipboard()
