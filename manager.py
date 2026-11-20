@@ -104,7 +104,7 @@ class TransactionManager:
 
     # ------------------------------------------------------------------ queries
     def _live(self, start: str, end: str) -> list[Transaction]:
-        """Non-voided entries whose date is between start and end INCLUSIVE (ISO strings sort correctly)."""
+        """Non-voided entries whose date is between start and end INCLUSIVE."""
         return [t for t in self.transactions
                 if not t.voided and start <= t.occurred_on <= end]
 

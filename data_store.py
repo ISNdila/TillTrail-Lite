@@ -16,7 +16,7 @@ class DataFileError(Exception):
 
 
 class JsonDataStore:
-    """Reads and writes the app's JSON data file (class name matches the FSSB class diagram)."""
+    """Reads and writes the app's JSON data file."""
 
     def __init__(self, path: str):
         self.path: str = path   # full path of data.json

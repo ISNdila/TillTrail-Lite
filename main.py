@@ -91,7 +91,7 @@ class AppShell:
         self.page.update()
 
     def toast(self, message: str, error: bool = False) -> None:
-        """Floating message at the bottom. Flet 1.x: page.show_dialog() replaces page.open()."""
+        """Floating message at the bottom."""
         self.page.show_dialog(ft.SnackBar(
             content=ft.Row([ft.Icon(ft.Icons.ERROR_OUTLINE if error else ft.Icons.CHECK_CIRCLE,
                                     color="#FCA98A" if error else "#5FD3B5"),

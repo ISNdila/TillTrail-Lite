@@ -133,7 +133,7 @@ class HistoryView:
                 ], tight=True, spacing=14, horizontal_alignment=STRETCH),
                 padding=ft.Padding.only(left=PAD, right=PAD, top=4, bottom=28)),
             show_drag_handle=True, bgcolor=WHITE)
-        page.show_dialog(self.sheet)                                     # Flet 1.x replacement for page.open()
+        page.show_dialog(self.sheet)
 
     def on_void(self, _) -> None:
         """Void button handler (FSSB class diagram: HistoryView.on_void). Ask for a reason, then void (UC-06)."""
@@ -149,12 +149,12 @@ class HistoryView:
             try:
                 r = Validator.validate_reason(reason.value or "")
             except ValidationError as ex:                                # UC-06 2a: dialog stays open
-                reason.error = str(ex)                                   # Flet 1.x: 'error' replaces 'error_text'
+                reason.error = str(ex)
                 reason.update()
                 return
             try:
-                self.app.manager.void(tx.id, r)                       # (original used tx.id, which does not exist)
-            except ValidationError as ex:                                # e.g. entry already voided
+                self.app.manager.void(tx.id, r)
+            except ValidationError as ex:
                 page.pop_dialog()
                 self.app.toast(str(ex), error=True)
                 return

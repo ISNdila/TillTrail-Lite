@@ -4,11 +4,6 @@
 |---|---|
 | **Project** | TillTrail Lite: an offline Flet app where informal traders record sales and expenses and see their profit |
 | **Programme** | FNB App Academy, Phase 3 capstone |
-| **Criteria** | Social impact (financial inclusion), innovation (proof-of-trading summary from cash records); job creation is indirect, through business survival |
-| **Stack** | Python, Flet (pin the course version), JSON file persistence, no backend |
-| **Version / date** | 0.1, 13 November 2026 |
-| **Scope** | Must and Should items from the capstone brief. The full product is in `FSSB_TillTrail.md` (v1.0 roadmap) |
-| **Related files** | `TillTrail_Lite_Capstone_Brief.md` (persona, wireframes, flows, 18-day plan) |
 | **Diagrams** | Mermaid: view on GitHub, in VS Code with a Mermaid extension, or on mermaid.live |
 
 ---
@@ -20,15 +15,6 @@ Informal township traders who sell for cash keep no usable records, so they cann
 - **Who:** cash-based micro-traders (spaza shops, salons, caterers, market stalls).
 - **Pain:** records live in memory or an exercise book, so profit is a guess and there is nothing to show a funder.
 - **Why it matters (programme data):** about 3 million MSMEs; 70 to 80% of small businesses fail within five years, with unprofitability the most common cause; about 15% of MSME owners are financially excluded (Phase 2, Module 2 Topic 4).
-
-### Capstone success measures (testable)
-| ID | Measure | Target |
-|---|---|---|
-| G1 | A first-time tester records a sale without help | under 60 seconds |
-| G2 | Peer testers who complete all five test tasks unaided | 4 of 5 |
-| G3 | Crashes during two peer tests | 0 |
-| G4 | Data still present after closing and reopening the app | always |
-| G5 | APK installs and runs on a real Android phone | yes |
 
 ## 2. Scope and constraints
 

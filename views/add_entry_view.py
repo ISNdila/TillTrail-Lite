@@ -137,7 +137,7 @@ class AddEntryView:
         ok, cents = True, 0
         try:
             cents = Validator.parse_amount(self.amount.value or "")
-            self.amount.error = None                              # Flet 1.x: 'error' replaces 'error_text'
+            self.amount.error = None
         except ValidationError as ex:
             self.amount.error, ok = str(ex), False
         if not self.category:
