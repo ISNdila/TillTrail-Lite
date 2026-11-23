@@ -1,8 +1,5 @@
-
-# ---------------------------------------------------------------------------
-# "New entry" screen: record a Sale or a Cost in a few taps (target < 30 s).
+# "New entry" screen: record a Sale or a Cost in a few taps.
 # Flow: choose Sale/Cost -> type amount -> pick category -> (optional date/note) -> Save.
-# ---------------------------------------------------------------------------
 
 from datetime import date, datetime, time
 
@@ -50,7 +47,7 @@ class AddEntryView:
             on_change=self._on_date,
         )
 
-    # ------------------------------------------------------------ styling helpers
+    # styling helpers
     def _accent(self) -> tuple[str, str, str]:
         """(main, tint, dark) colours: green for sales, orange for costs."""
         if self.kind == SALE:
@@ -95,7 +92,7 @@ class AddEntryView:
             self._toggle_btn(SALE, "Sale", ft.Icons.ADD),
             self._toggle_btn(EXPENSE, "Cost", ft.Icons.REMOVE),
         ]
-        names = values_of(SalesKind) if self.kind == SALE else values_of(ExpenseKind)  # (original compared a class to a class: always False)
+        names = values_of(SalesKind) if self.kind == SALE else values_of(ExpenseKind)
         chips: list[ft.Control] = [self._cat_chip(n) for n in names]
         self.cats.controls = chips
         self.amount.border_color = self.amount.focused_border_color = accent
@@ -105,7 +102,7 @@ class AddEntryView:
                        ft.Icons.CHECK, self.on_save, bgcolor=accent)
         ]
 
-    # ------------------------------------------------------------ event handlers
+    # event handlers
     def _set_kind(self, k: str) -> None:
         """Switch between Sale and Cost; categories differ so the choice is cleared."""
         self.kind, self.category = k, None
@@ -120,7 +117,7 @@ class AddEntryView:
 
     def _open_picker(self, _=None) -> None:
         self.picker.value = datetime.combine(self.on, time())   # open on the currently chosen day
-        self.app.page.show_dialog(self.picker)                  # Flet 1.x way (page.open() was removed)
+        self.app.page.show_dialog(self.picker)
 
     def _on_date(self, _) -> None:
         d = picked_date(self.picker.value)
@@ -191,19 +188,19 @@ class AddEntryView:
         self.app.navigate("/home")
         self.app.toast(f"{'Sale' if self.kind == SALE else 'Cost'} of {money(cents)} saved")
 
-    # ------------------------------------------------------------ layout
+    # layout
     def build(self) -> ft.Control:
         self._render()
         header = ft.Row(
             [ft.TextButton("Close", icon=ft.Icons.CLOSE,                      # NFR-03: icon paired with text
                            style=ft.ButtonStyle(color=INK, icon_color=INK),
-                           on_click=lambda e: self.app.navigate("/home")),   # (original navigated to '/', which does not exist)
+                           on_click=lambda e: self.app.navigate("/home")),
              text("New entry", 18, BOLD)],
             spacing=4,
         )
         toggle = ft.Container(self.toggle, padding=4, bgcolor=WHITE, border_radius=RADIUS,
                               border=ft.Border.all(1, LINE))
-        date_row = ft.Container(                                  # (original left this Row empty, so there was no date control)
+        date_row = ft.Container(
             content=ft.Row(
                 [ft.Icon(ft.Icons.CALENDAR_MONTH_OUTLINED, color=MUTED),
                  self.date_text,

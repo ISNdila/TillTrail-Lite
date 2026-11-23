@@ -1,10 +1,8 @@
-
-# ---------------------------------------------------------------------------
-# TransactionManager = the "brain" of the app. It owns the Business and the
+# TransactionManager is the "brain" of the app. It owns the Business and the
 # list of Transactions, enforces the business rules, persists after every
 # change, and answers questions (totals, recent entries). It knows nothing
 # about Flet, so it can be unit-tested without a screen.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date
 from typing import Protocol
@@ -32,7 +30,7 @@ class TransactionManager:
         self.business: Business | None = None               # None until setup is completed
         self.transactions: list[Transaction] = []           # oldest first, in the order they were added
 
-    # ------------------------------------------------------------------ persistence
+    # persistence
     def load(self) -> None:
         """Load saved data. Raises DataFileError if the file is unreadable or malformed (UC-09)."""
         data = self.store.load()                            # may itself raise DataFileError
@@ -60,7 +58,7 @@ class TransactionManager:
         """Clear the IN-MEMORY state (does not delete any file)."""
         self.business, self.transactions = None, []
 
-    # ------------------------------------------------------------------ commands (roll back if the save fails)
+    # commands (roll back if the save fails)
     def set_business(self, business: Business) -> None:
         """Store the business profile and save. On OSError the old value is restored and the error re-raised."""
         previous, self.business = self.business, business
@@ -83,7 +81,7 @@ class TransactionManager:
         try:
             self.save()
         except OSError:
-            self.transactions.pop()                         # undo the append
+            self.transactions.pop()                         # undo then append
             raise
 
     def void(self, tx_id: str, reason: str) -> None:
@@ -99,10 +97,10 @@ class TransactionManager:
         try:
             self.save()
         except OSError:
-            tx.voided, tx.void_reason = False, ""           # undo the void
+            tx.voided, tx.void_reason = False, ""           # undo then void
             raise
 
-    # ------------------------------------------------------------------ queries
+    # queries
     def _live(self, start: str, end: str) -> list[Transaction]:
         """Non-voided entries whose date is between start and end INCLUSIVE."""
         return [t for t in self.transactions

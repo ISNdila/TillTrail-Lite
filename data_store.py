@@ -1,8 +1,6 @@
 
-# ---------------------------------------------------------------------------
-# loads/saves one JSON file safely
-# and can keep a copy of a damaged file.
-# ---------------------------------------------------------------------------
+# loads/saves one JSON file safely and can keep a copy of a damaged file.
+
 
 import json          # read/write the data file
 import os            # paths, folder creation, atomic replace

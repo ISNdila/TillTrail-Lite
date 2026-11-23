@@ -1,11 +1,9 @@
-
-# ---------------------------------------------------------------------------
 # Computes the indicative 0-100 "funding readiness" score.
 #   Consistency   (50 pts): days with entries in the last 30 days
 #   History       (30 pts): days since first entry, full marks at 90 days
 #   Profitability (20 pts): net profit over the last 30 days is above zero
 # The score is a self-recorded indicator only; it is not a credit score.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, timedelta
 
@@ -29,7 +27,7 @@ class ReadinessCalculator:
         first = manager.first_entry_date()
         if first is None or cls.days_of_data(manager, today) < cls.MIN_DAYS:
             return None
-        # Totals for the last 30 days INCLUDING today (today minus 29 days .. today).
+        # Totals for the last 30 days INCLUDING today (today minus 29 days ... today).
         t = manager.totals(
             (today - timedelta(days=cls.WINDOW_DAYS - 1)).isoformat(),
             today.isoformat(),

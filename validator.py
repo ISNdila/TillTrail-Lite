@@ -1,9 +1,7 @@
-
-# ---------------------------------------------------------------------------
 # All user-input checking lives here, in one place, with no UI code. Every
 # method either returns a CLEAN value or raises ValidationError with a message
 # that is safe to show directly to the user.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date                      # for date parsing and "not in the future" check
 from decimal import Decimal, InvalidOperation  # exact decimal maths (floats would give 0.1+0.2 errors)

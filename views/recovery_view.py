@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # Shown when the saved data file cannot be read (UC-09). The damaged file is
 # copied aside (never deleted or overwritten) and the owner can start again.
-# ---------------------------------------------------------------------------
+
 
 import os
 from datetime import datetime

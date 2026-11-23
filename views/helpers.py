@@ -1,9 +1,7 @@
-
-# ---------------------------------------------------------------------------
 # Small reusable UI building blocks (text, cards, buttons, rows...) and date
 # formatting helpers shared by every screen. Keeping them here means a screen
 # file only describes WHAT it shows, not how a card or button is styled.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, datetime, timedelta
 
@@ -18,7 +16,7 @@ SEMI, BOLD, XB = ft.FontWeight.W_600, ft.FontWeight.W_700, ft.FontWeight.W_800
 STRETCH = ft.CrossAxisAlignment.STRETCH   # children fill the full width of their column
 
 
-# ---------------------------------------------------------------- date helpers
+# date helpers
 def short_day(d: date) -> str:
     """'Tue 18 Nov' (day number written without a leading zero)."""
     return f"{d:%a} {d.day} {d:%b}"
@@ -55,7 +53,7 @@ def picked_date(value) -> date | None:
     return None
 
 
-# ---------------------------------------------------------------- basic widgets
+# basic widgets
 def text(value, size=14, weight=None, color=INK, **kw) -> ft.Text:
     """Styled text. Extra keyword arguments (expand, max_lines, visible...) pass straight to ft.Text."""
     return ft.Text(value, size=size, weight=weight, color=color, **kw)
@@ -166,7 +164,7 @@ def entry_row(tx, on_click=None, show_date: bool = True) -> ft.Container:
         )
         meta = ["Sale" if is_sale else "Cost"]
         if show_date:
-            d = date.fromisoformat(tx.occurred_on)                    # (original had a typo: occured_on)
+            d = date.fromisoformat(tx.occurred_on)
             meta.append("Today" if d == date.today() else short_day(d))
         if tx.note:
             meta.append(tx.note)
@@ -179,7 +177,7 @@ def entry_row(tx, on_click=None, show_date: bool = True) -> ft.Container:
     ]
     if tx.voided:
         title_items.append(pill("VOIDED", WHITE, INK))
-    title = ft.Row(title_items, spacing=8)                            # (original had a typo: sapcing)
+    title = ft.Row(title_items, spacing=8)
 
     return ft.Container(
         ft.Row(

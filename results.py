@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # Small, passive "result" containers returned by the business-logic layer.
 # They hold numbers only; they contain no behaviour.
-# ---------------------------------------------------------------------------
+
 
 from dataclasses import dataclass  # auto-generates __init__/__repr__/__eq__
 

@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # Home screen: greeting, profit card (Today / This week / This month), quick
 # "+ Sale" / "+ Cost" buttons, funding-readiness teaser and the 4 most recent entries.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, datetime, timedelta
 
@@ -48,7 +46,7 @@ class HomeView:
         self.profit_label.value, self.range_txt.value = label, rng
         self.profit_val.value = money(tot.profit_cents)
         self.sales_val.value = money(tot.sales_cents)
-        self.costs_val.value = money(tot.expenses_cents)            # (renamed from the mismatching 'expense_cents')
+        self.costs_val.value = money(tot.expenses_cents)
         tabs: list[ft.Control] = [
             ft.Container(
                 content=text(lbl, 14, SEMI, color=WHITE if key == self.period else MUTED),
@@ -82,7 +80,7 @@ class HomeView:
     def _readiness_teaser(self) -> ft.Container:
         """Compact funding-readiness card that links to the Proof screen."""
         m, today = self.app.manager, date.today()
-        score = ReadinessCalculator.compute(m, today)               # (original wrongly passed 'self' as an extra argument)
+        score = ReadinessCalculator.compute(m, today)
         if score:
             value, centre, line = score.score / 100, str(score.score), "Indicative only: see your proof of trading"
         else:

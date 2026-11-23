@@ -1,8 +1,5 @@
-
-# ---------------------------------------------------------------------------
 # Single source of truth for colours, spacing and icons so every screen looks
 # consistent (NFR-06). Changing a value here restyles the whole app.
-# ---------------------------------------------------------------------------
 
 import os
 
@@ -15,12 +12,12 @@ COST, COST_DARK, COST_LIGHT, COST_TINT = "#C2410C", "#9A3412", "#FADFD2", "#FDF0
 GOLD, GOLD_TINT, GOLD_INK = "#E9A23B", "#FEF6E7", "#6B4E16"          # readiness / warnings
 INK, MUTED, LINE, PAPER, WHITE = "#14201C", "#5B6B66", "#E3E8E5", "#F5F7F4", "#FFFFFF"  # text, grey text, borders, page, white
 
-# ---- Spacing -----------------------------------------------------------------
+# Spacing
 PAD = 20      # left/right screen padding
 RADIUS = 16   # corner radius for cards, fields, buttons
 TAP = 56      # minimum tap-target height in px (NFR-03 requires at least 48)
 
-# ---- Icons (keyed by the DISPLAY value, which is what the models store) -------
+# Icons (keyed by the DISPLAY value, which is what the models store)
 TYPE_ICONS = {
     "Spaza shop": ft.Icons.STOREFRONT,
     "Hair salon": ft.Icons.CONTENT_CUT,

@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # First-run "Set up your business" screen: owner name, business name, business
 # type and trading start date. Shown only until a Business has been saved.
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, datetime, time
 
@@ -52,7 +50,7 @@ class SetupView:
 
     def _render_types(self) -> None:
         """Lay the business types out two per row. Works for odd counts too (original zip() silently dropped the last)."""
-        names = values_of(BusinessTypes)                         # (original sliced an Enum class, which is not allowed)
+        names = values_of(BusinessTypes)
         rows: list[ft.Control] = []
         for i in range(0, len(names), 2):                        # step through the list two items at a time
             pair = names[i:i + 2]
@@ -70,7 +68,7 @@ class SetupView:
 
     def _open_picker(self, _=None) -> None:
         self.picker.value = datetime.combine(self.start, time())
-        self.app.page.show_dialog(self.picker)                   # Flet 1.x replacement for page.open()
+        self.app.page.show_dialog(self.picker)
 
     def _on_date(self, _) -> None:
         d = picked_date(self.picker.value)                       # handles datetime / timezone / None safely
@@ -88,7 +86,7 @@ class SetupView:
         owner = biz = start = ""                                 # defined up-front: fixes 'referenced before assignment'
         try:
             owner = Validator.validate_name(self.owner.value or "", "Your name")
-            self.owner.error = None                              # Flet 1.x: 'error' replaces 'error_text'
+            self.owner.error = None
         except ValidationError as ex:
             self.owner.error, ok = str(ex), False
         try:
@@ -130,7 +128,7 @@ class SetupView:
             on_click=self._open_picker,
         )
         offline = ft.Container(
-            ft.Row([ft.Icon(ft.Icons.CLOUD_OFF, color=GOLD),     # (original reused the calendar icon here)
+            ft.Row([ft.Icon(ft.Icons.CLOUD_OFF, color=GOLD),
                     text("Works with no data or Wi-Fi. Your records are saved on this "
                          "phone and never sent anywhere.", 13, color=GOLD_INK, expand=True)],
                    spacing=12, vertical_alignment=ft.CrossAxisAlignment.START),

@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # Builds the 30-day "Proof of Trading" summary and its plain-text version
 # (the text the owner can copy and paste into a message).
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, timedelta
 
@@ -48,4 +46,4 @@ class SummaryBuilder:
             f"Readiness score (indicative): {s.readiness_score}/100",
             s.statement,
         ]
-        return "\n".join(lines)      # one item per line (the original joined with "" and ran everything together)
+        return "\n".join(lines)      # one item per line

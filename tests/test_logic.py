@@ -1,8 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # Unit tests for the logic layer (no Flet, no screen needed).
 # Run from the project folder with:  pytest
-# ---------------------------------------------------------------------------
+
 
 from datetime import date, timedelta
 
@@ -44,7 +42,7 @@ def iso(days_ago: int) -> str:
     return (TODAY - timedelta(days=days_ago)).isoformat()
 
 
-# ----------------------------------------------------------------- validator / money
+# validator / money
 def test_parse_amount():
     assert Validator.parse_amount("45.50") == 4550
     assert Validator.parse_amount("R 1 200") == 120000
@@ -69,7 +67,7 @@ def test_money_format():
     assert money(5) == "R 0.05"
 
 
-# ----------------------------------------------------------------- models
+# models
 def test_signed_amount_and_kind():
     assert Sale(1000, "Airtime", iso(0)).signed_amount() == 1000
     assert Expense(1000, "Stock", iso(0)).signed_amount() == -1000
@@ -94,7 +92,7 @@ def test_bad_transaction_data_is_rejected(bad):
         Transaction.from_dict(bad)
 
 
-# ----------------------------------------------------------------- manager
+# manager
 def test_voided_entries_excluded():
     m = TransactionManager(MemoryStore())
     m.add(Sale(10000, "Groceries", iso(0)))
@@ -194,7 +192,7 @@ def test_failed_save_leaves_no_temp_files(tmp_path):
     assert list(tmp_path.glob("*.tmp")) == []
 
 
-# ----------------------------------------------------------------- readiness & summary
+# readiness & summary
 def _manager_with_days(days: list[int], sale=1000, cost=0) -> TransactionManager:
     m = TransactionManager(MemoryStore())
     for d in days:
@@ -241,7 +239,7 @@ def test_summary_none_when_everything_voided():
     assert SummaryBuilder.build(m, TODAY) is None
 
 
-# ----------------------------------------------------------------- FSSB 7.1 entity constraints on load
+# entity constraints on load
 def _tx(**over):
     base = {"kind": "Sale", "id": "1", "amount_cents": 100, "category": "Other",
             "occurred_on": "2026-01-01", "note": "", "voided": False, "void_reason": ""}
@@ -264,7 +262,7 @@ def test_load_rejects_duplicate_ids():
         TransactionManager(store).load()
 
 
-# ----------------------------------------------------------------- BR-06 week/month boundaries and BR-08 caps
+# week/month boundaries and BR-08 caps
 def test_period_totals_respect_date_range_inclusive():
     m = TransactionManager(MemoryStore())
     for d in (0, 1, 2):

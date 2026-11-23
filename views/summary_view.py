@@ -1,9 +1,6 @@
-
-# ---------------------------------------------------------------------------
 # "Proof of Trading" screen: 30-day summary card, funding-readiness breakdown
 # (UC-07) and a button that copies a text version to the clipboard (UC-08).
 # The app never sends data anywhere; the owner pastes the text themselves.
-# ---------------------------------------------------------------------------
 
 from datetime import date, timedelta
 
@@ -97,7 +94,7 @@ class SummaryView:
         card_items: list[ft.Control] = [top, *rows, statement]
         summary_card = card(ft.Column(card_items, spacing=0), padding=0, radius=24)
 
-        # ---- Funding readiness (UC-07)
+        # Funding readiness (UC-07)
         score = ReadinessCalculator.compute(m, today)
         first = m.first_entry_date()
         if score is None or first is None:                       # fewer than 7 days of data

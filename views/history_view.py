@@ -1,9 +1,7 @@
-
-# ---------------------------------------------------------------------------
 # History screen: every entry grouped by day, filterable (All / Sales / Costs /
 # Voided). Tapping an entry opens a detail sheet from which it can be VOIDED.
 # Entries are never deleted (audit trail).
-# ---------------------------------------------------------------------------
+
 
 from datetime import date
 
@@ -64,7 +62,7 @@ class HistoryView:
         if self.filter == "voided":
             txs = [t for t in txs if t.voided]
         elif self.filter in ("sale", "expense"):
-            # kind() returns 'Sale'/'Expense' so compare in lower case (original compared 'Sale' == 'sale' -> always empty)
+            # kind() returns 'Sale'/'Expense' so compare in lower case
             txs = [t for t in txs if t.kind().lower() == self.filter and not t.voided]
 
         if not txs:                                                      # UC-05 1a: friendly empty state
@@ -104,7 +102,7 @@ class HistoryView:
         """Bottom sheet with the entry's details and a Void button."""
         page = self.app.page
         self.selected = tx                                               # remembered for on_void
-        is_sale = tx.kind() == SALE                                      # (original compared a string to an Enum member)
+        is_sale = tx.kind() == SALE
         rows: list[tuple[str, str]] = [
             ("Category", tx.category),
             ("Date", long_day(date.fromisoformat(tx.occurred_on))),

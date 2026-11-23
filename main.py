@@ -1,9 +1,7 @@
-
-# ---------------------------------------------------------------------------
 # Entry point. Creates the page, applies the theme, builds the AppShell
 # (navigation + routing + toasts) and decides the first screen:
 #   unreadable data file -> /recovery,  no business yet -> /setup,  else -> /home.
-# ---------------------------------------------------------------------------
+
 
 import os
 
@@ -98,7 +96,7 @@ class AppShell:
                             ft.Text(message, color=WHITE, expand=True)], spacing=12),
             bgcolor=INK, behavior=ft.SnackBarBehavior.FLOATING,
             shape=ft.RoundedRectangleBorder(radius=16),
-            action=ft.SnackBarAction(label="OK", text_color="#5FD3B5"),   # (SnackBar has no action_color in Flet 1.x)
+            action=ft.SnackBarAction(label="OK", text_color="#5FD3B5"),
         ))
 
 
