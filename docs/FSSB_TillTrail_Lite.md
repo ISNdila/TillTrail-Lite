@@ -419,16 +419,3 @@ classDiagram
 | NFR-05 | Calculation logic (totals, score, validation, save and load) has automated tests that pass before each build. |
 | NFR-06 | The theme is set once on `page.theme`; spacing and colours are consistent across screens. |
 | NFR-07 | Personal data stays on the device; the file is not shared by the app. |
-
-## 12. Course requirement check
-
-| Phase 3 requirement | Where it is met |
-|---|---|
-| Problem statement, target user, key features | Sections 1, 2 and the brief's persona |
-| User flow or sketch, inclusive design, MoSCoW | The brief (flows, wireframes, inclusive design) and section 2 |
-| At least one class modelling a real entity, with inheritance | Business, Transaction, Sale, Expense (section 9) |
-| JSON persistence | JsonDataStore (sections 7 and 9) |
-| try/except and friendly errors | BR-07, UC-09, Validator |
-| Multi-view Flet UI with theme | Views in section 9, NFR-06 |
-| Testing and peer feedback | Brief section 12; success measures G1 to G5 |
-| README and APK | Brief sections 10, 14 |
