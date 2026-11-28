@@ -44,8 +44,8 @@ Add your screenshots to `docs/screenshots/` and link them here:
 
 ```bash
 # 1. Get the code
-git clone <your-repo-url>
-cd tilltrail
+git clone https://github.com/ISNdila/TillTrail-Lite.git
+cd TillTrail-Lite
  
 # 2. Create and activate a virtual environment
 python -m venv .venv
@@ -102,7 +102,7 @@ Money is stored as whole cents so addition is exact.
 ## Project structure
 
 ```text
-tilltrail/
+TillTrail-Lite/
 ├── main.py            # entry point: theme, AppShell (navigation, toasts), first-screen logic
 ├── constants.py       # business types, categories, money formatting
 ├── theme.py           # colours, spacing, icons, apply_theme()
@@ -127,9 +127,7 @@ tilltrail/
 ├── docs/
 │   ├── FSSB_TillTrail_Lite.md
 │   ├── peer_tests/
-│   ├── screenshots/
-│   ├── demo_script.md
-│   └── technical_writeup.md
+│   |── screenshots/
 ├── requirements.txt
 ├── pyproject.toml
 └── .gitignore
@@ -159,14 +157,14 @@ Views (Flet screens)  ->  TransactionManager  ->  JsonDataStore  ->  data.json
 
 ## Building the Android APK (not yet verified)
 
-Add a `[tool.flet]` block to `pyproject.toml` (check the field names against your course notes and the Flet docs for version 1.1.2):
+Add a `[tool.flet]` block to `pyproject.toml`:
 
 ```toml
 [tool.flet]
-org = "com.yourname"
+org = "com.tilltrail"
 product = "TillTrail Lite"
-company = "Your Name"
-copyright = "Copyright (C) 2026 Your Name"
+company = "TillTrail"
+copyright = "Copyright (C) 2026 TillTrail"
 ```
 
 Then, from the project folder:
